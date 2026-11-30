@@ -176,13 +176,23 @@
   bridge.title='TSC 시험 서버';
   let endpoint;
   const pendingCalls=new Map();
+  function isStudentBridgeFrame(source){
+    let frame=source;
+    while(frame && frame!==window){
+      if(frame===bridge.contentWindow) return true;
+      const parent=frame.parent;
+      if(frame===parent) break;
+      frame=parent;
+    }
+    return false;
+  }
   const bridgeReady=new Promise(resolve=>{
     window.addEventListener('message',event=>{
       const source=event.source;
       const data=event.data;
       if(!source || !/^https:\/\/(script\.google\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/i.test(event.origin)) return;
       if(!endpoint && data?.type==='tsc-student-ready' &&
-        (source===bridge.contentWindow || source.parent===bridge.contentWindow)){
+        isStudentBridgeFrame(source)){
         endpoint={source,origin:event.origin};
         resolve();
       }
