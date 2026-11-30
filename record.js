@@ -9,6 +9,7 @@ const start = document.getElementById('start');
 const stop = document.getElementById('stop');
 const status = document.getElementById('status');
 let seconds = 0;
+let prepareSeconds = 0;
 let recorder;
 let stream;
 let clock;
@@ -30,6 +31,11 @@ window.addEventListener('message', event => {
   if (event.data.type === 'tsc-init' && !seconds) {
     seconds = Number(event.data.seconds);
     if (!Number.isInteger(seconds) || seconds < 1 || seconds > 600) return;
+    prepareSeconds = event.data.prepareSeconds === 5 ? 5 : 0;
+    const question = document.getElementById('question');
+    const prompt = typeof event.data.question === 'string' ? event.data.question : '';
+    question.textContent = prompt;
+    question.hidden = !prompt;
     status.textContent = '녹음 시작을 누르고 마이크를 허용하세요.';
     start.disabled = false;
   }
@@ -74,16 +80,26 @@ start.addEventListener('click', async () => {
       stop.disabled = true;
       start.disabled = false;
     });
-    recorder.start();
-    const deadline = Date.now() + seconds * 1000;
+    const preparationEnds = Date.now() + prepareSeconds * 1000;
+    let deadline = 0;
     const update = () => {
-      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      const now = Date.now();
+      if (!deadline && now < preparationEnds) {
+        status.textContent = '준비 · ' + Math.ceil((preparationEnds - now) / 1000) + '초 남음';
+        return;
+      }
+      if (!deadline) {
+        try { recorder.start(); }
+        catch (error) { releaseMicrophone(); status.textContent = '녹음을 시작하지 못했습니다.'; start.disabled = false; return; }
+        deadline = Date.now() + seconds * 1000;
+        stop.disabled = false;
+      }
+      const remaining = Math.max(0, Math.min(seconds, Math.ceil((deadline - now) / 1000)));
       status.textContent = '녹음 중 · ' + remaining + '초 남음';
       if (!remaining && recorder.state === 'recording') recorder.stop();
     };
-    stop.disabled = false;
-    update();
     clock = setInterval(update, 100);
+    update();
   } catch (error) {
     releaseMicrophone();
     status.textContent = error.name === 'NotAllowedError'
