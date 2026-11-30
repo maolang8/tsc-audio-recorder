@@ -33,7 +33,7 @@ window.addEventListener('message', event => {
   if (event.data.type === 'tsc-init' && !seconds) {
     seconds = Number(event.data.seconds);
     if (!Number.isInteger(seconds) || seconds < 1 || seconds > 600) return;
-    prepareSeconds = event.data.prepareSeconds === 5 ? 5 : 0;
+    prepareSeconds = [3, 5].includes(event.data.prepareSeconds) ? event.data.prepareSeconds : 0;
     const question = document.getElementById('question');
     const prompt = typeof event.data.question === 'string' ? event.data.question : '';
     questionText = prompt;
@@ -127,6 +127,7 @@ start.addEventListener('click', async () => {
       }
       const remaining = Math.max(0, Math.min(seconds, Math.ceil((deadline - now) / 1000)));
       status.textContent = '녹음 중 · ' + remaining + '초 남음';
+      stop.textContent = '녹음 완료 · ' + remaining + '초';
       if (!remaining && recorder.state === 'recording') recorder.stop();
     };
     clock = setInterval(update, 100);
