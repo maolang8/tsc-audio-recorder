@@ -38,6 +38,16 @@
     @media(max-width:420px){.question{padding:16px}.question .hanzi{font-size:24px}}
     .statusbar .back{margin:0}
     .statusbar{min-width:0;flex-wrap:wrap;gap:8px;overflow-wrap:anywhere}
+      .lead,.mode-card,.notice{word-break:keep-all;overflow-wrap:anywhere}
+    .mode-card,.field,.panel{min-width:0}
+    @media(max-width:640px), (pointer:coarse) and (max-width:1024px){
+      .app{width:100%;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+      .mode-grid{grid-template-columns:minmax(0,1fr)}
+      .mode-card{min-height:0;padding:16px}
+      .mode-card span{display:block}
+      .field select,.field input{max-width:100%;min-width:0}
+      .question img{max-width:100%}
+    }
   </style>
 </head>
 <body>
