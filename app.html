@@ -29,6 +29,10 @@
     dialog{width:min(720px,94vw);max-height:90vh;border:0;border-radius:16px;padding:0;box-shadow:0 20px 80px #0004}dialog::backdrop{background:#10283a80}.dialog-body{padding:20px;overflow:auto;max-height:90vh}
     .admin-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}.admin-tabs button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#eaf1f7;color:var(--blue)}.admin-pane{display:none}.admin-pane.active{display:block}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top;white-space:nowrap}th{background:#f0f4f7;color:var(--blue);position:sticky;top:0}.badge{display:inline-block;padding:3px 7px;border-radius:12px;background:#eaf1f7;color:var(--blue);font-size:11px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#f2f5f7;border-radius:10px;padding:12px;text-align:center}.metric b{display:block;font-size:22px;color:var(--blue)}
     @media(min-width:640px){.mode-grid{grid-template-columns:repeat(3,1fr)}.mode-card{min-height:170px}.app{padding-top:28px}}
+      .question{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    .question .hanzi,.question .pinyin,.question .korean,.question .notice,.question .vocab-item{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+    #questionChinese{white-space:pre-wrap}
+    .statusbar{min-width:0;flex-wrap:wrap;gap:8px;overflow-wrap:anywhere}
   </style>
 </head>
 <body>
@@ -298,6 +302,17 @@
     notice('sessionNotice',message,'error');
   }
   let inlineExamRecording = null;
+  function stopExamMicrophone(){
+    const run=inlineExamRecording;
+    inlineExamRecording=null;
+    if(run){
+      clearInterval(run.clock);
+      if(run.recorder?.state==='recording') run.recorder.stop();
+    }
+    mediaStream?.getTracks().forEach(track=>track.stop());
+    mediaStream=null;
+  }
+  window.addEventListener('pagehide',stopExamMicrophone);
   function toggleRecording() {
     if(session?.mode==='EXAM' || session?.mode==='EXAM_PREVIEW'){
       if(inlineExamRecording?.recorder?.state==='recording') inlineExamRecording.recorder.stop();
@@ -313,8 +328,7 @@
     $('recordStatus').textContent='마이크 연결 중입니다.';
     function release(){
       clearInterval(run.clock);
-      run.stream?.getTracks().forEach(track=>track.stop());
-      if(mediaStream===run.stream) mediaStream=null;
+      run.stream?.getAudioTracks().forEach(track=>{track.enabled=false;});
       if(inlineExamRecording!==run) return;
       inlineExamRecording=null;
       $('recordBtn').classList.remove('recording');
@@ -323,6 +337,7 @@
     }
     function failed(){
       release();
+      if(mediaStream===run.stream) stopExamMicrophone();
       if(session!==run.session || currentQuestion()?.id!==run.id) return;
       updateTimer('녹음 시간',60);
       $('recordStatus').textContent='이 브라우저에서 화면 내 마이크를 사용할 수 없습니다.';
@@ -330,7 +345,12 @@
     }
     try{
       run.stream=await requestMic();
-      if(session!==run.session || currentQuestion()?.id!==run.id){release();return;}
+      if(inlineExamRecording!==run || session!==run.session || currentQuestion()?.id!==run.id){
+        run.stream.getTracks().forEach(track=>track.stop());
+        if(mediaStream===run.stream) mediaStream=null;
+        return;
+      }
+      run.stream.getAudioTracks().forEach(track=>{track.enabled=false;});
       const mime=supportedMime();
       const recorder=new MediaRecorder(run.stream,mime?{mimeType:mime}:undefined);
       run.recorder=recorder;
@@ -359,7 +379,10 @@
           return;
         }
         if(!recordingEnds){
-          try{recorder.start();}catch(error){failed();return;}
+          try{
+            run.stream.getAudioTracks().forEach(track=>{track.enabled=true;});
+            recorder.start();
+          }catch(error){failed();return;}
           recordingEnds=Date.now()+60000;
           $('recordBtn').disabled=false;
           $('recordBtn').classList.add('recording');
@@ -449,9 +472,9 @@
   async function previousQuestion(){if(currentIndex<=0)return;currentIndex--;renderQuestion()}
   async function nextQuestion(){if(mediaRecorder?.state==='recording'){stopRecording();await delay(350)}if(session.mode==='EXAM'&&!currentBlob){notice('sessionNotice','답변을 녹음해야 다음 문제로 이동할 수 있습니다.','error');return}if(currentBlob&&session.mode==='EXAM'){setLoading(true);try{await uploadCurrent();notice('sessionNotice','녹음이 안전하게 저장되었습니다.','ok')}catch(e){notice('sessionNotice','업로드에 실패했습니다. 녹음은 이 기기에 임시 저장되어 있습니다. 네트워크를 확인하고 다시 눌러 주세요. '+e.message,'error');setLoading(false);return}setLoading(false)}else if(currentBlob){session.localRecordings[currentQuestion().id]=currentBlob}if(currentIndex<session.questions.length-1){currentIndex++;renderQuestion();if(session.submode==='MOCK')startMockQuestion();else if(session.mode==='EXAM'||session.mode==='EXAM_PREVIEW')updateTimer('녹음 시간',60);return}await completeSession()}
   async function uploadCurrent(){const base64=await blobToBase64(currentBlob);const q=currentQuestion();await gas('uploadRecording',{sessionToken:session.sessionToken,questionId:q.id,mimeType:currentBlob.type||'audio/webm',base64});await deleteDraft(draftKey());currentBlob=null}
-  async function completeSession(){setLoading(true);try{if(session.mode==='EXAM'){await flushExamScreenEvents();const result=await gas('finishExam',{sessionToken:session.sessionToken});if(!result.completed)throw new Error('제출되지 않은 문제가 있습니다: '+result.missingQuestionIds.join(', '));clearExamScreenTracking();$('completeTitle').textContent='제출이 완료되었습니다';$('completeMessage').innerHTML='<div class="notice ok">'+result.submittedCount+'개 답변이 모두 저장되었습니다.</div>'}else if(session.mode==='EXAM_PREVIEW'){$('completeTitle').textContent='시험 미리보기를 완료했습니다';$('completeMessage').innerHTML='<div class="notice ok">미리보기에서는 응시·제출 기록과 Drive 녹음파일을 저장하지 않습니다.</div>'}else{$('completeTitle').textContent='연습을 완료했습니다';$('completeMessage').innerHTML='<p>답변 녹음과 문제 학습을 마쳤습니다. 같은 범위로 다시 연습할 수 있습니다.</p>'}$('compareBtn').hidden=session.sessionType!=='TSC_MOCK';showScreen('complete')}catch(e){notice('sessionNotice',e.message,'error')}finally{setLoading(false)}}
+  async function completeSession(){setLoading(true);try{if(session.mode==='EXAM'){await flushExamScreenEvents();const result=await gas('finishExam',{sessionToken:session.sessionToken});if(!result.completed)throw new Error('제출되지 않은 문제가 있습니다: '+result.missingQuestionIds.join(', '));clearExamScreenTracking();stopExamMicrophone();$('completeTitle').textContent='제출이 완료되었습니다';$('completeMessage').innerHTML='<div class="notice ok">'+result.submittedCount+'개 답변이 모두 저장되었습니다.</div>'}else if(session.mode==='EXAM_PREVIEW'){stopExamMicrophone();$('completeTitle').textContent='시험 미리보기를 완료했습니다';$('completeMessage').innerHTML='<div class="notice ok">미리보기에서는 응시·제출 기록과 Drive 녹음파일을 저장하지 않습니다.</div>'}else{$('completeTitle').textContent='연습을 완료했습니다';$('completeMessage').innerHTML='<p>답변 녹음과 문제 학습을 마쳤습니다. 같은 범위로 다시 연습할 수 있습니다.</p>'}$('compareBtn').hidden=session.sessionType!=='TSC_MOCK';showScreen('complete')}catch(e){notice('sessionNotice',e.message,'error')}finally{setLoading(false)}}
   async function showMockAnswers(){setLoading(true);try{const answers=await gas('getSessionAnswers',{sessionToken:session.sessionToken});$('completeMessage').innerHTML=answers.map((q,i)=>'<div class="panel"><b>'+(i+1)+'. '+escapeHtml(q.questionChinese)+'</b><audio id="result-audio-'+i+'" class="preview" controls></audio><div class="hanzi" style="font-size:19px;margin-top:10px">'+escapeHtml(q.modelAnswerChinese)+'</div><div class="pinyin">'+escapeHtml(q.modelAnswerPinyin)+'</div><div class="korean">'+escapeHtml(q.modelAnswerKorean)+'</div></div>').join('');answers.forEach((q,i)=>{const b=session.localRecordings?.[q.id];if(b)$('result-audio-'+i).src=URL.createObjectURL(b);else $('result-audio-'+i).hidden=true});$('compareBtn').hidden=true}catch(e){alert(e.message)}finally{setLoading(false)}}
-  function resetApp(){clearExamScreenTracking();if(audioWindow){audioWindow.close();releaseAudioWindow()}stopRecording();speechSynthesis.cancel();$('previewExitBtn').style.display='none';session=null;currentIndex=0;showScreen('home')}
+  function resetApp(){stopExamMicrophone();clearExamScreenTracking();if(audioWindow){audioWindow.close();releaseAudioWindow()}stopRecording();speechSynthesis.cancel();$('previewExitBtn').style.display='none';session=null;currentIndex=0;showScreen('home')}
   const delay=ms=>new Promise(r=>setTimeout(r,ms));function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
   function draftKey(){return (session?.attemptId||session?.sessionToken||'session')+'|'+(currentQuestion()?.id||'q')}
   function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('tsc-speaking-drafts',1);req.onupgradeneeded=()=>req.result.createObjectStore('recordings');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
