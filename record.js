@@ -8,6 +8,8 @@ const trustedOrigin = /^https:\/\/(script\.google\.com|[a-z0-9-]+-script\.google
 const start = document.getElementById('start');
 const stop = document.getElementById('stop');
 const status = document.getElementById('status');
+const listen = document.getElementById('listen');
+let questionText = '';
 let seconds = 0;
 let prepareSeconds = 0;
 let recorder;
@@ -34,8 +36,11 @@ window.addEventListener('message', event => {
     prepareSeconds = event.data.prepareSeconds === 5 ? 5 : 0;
     const question = document.getElementById('question');
     const prompt = typeof event.data.question === 'string' ? event.data.question : '';
+    questionText = prompt;
     question.textContent = prompt;
     question.hidden = !prompt;
+    listen.hidden = !prompt;
+    listen.disabled = !prompt;
     status.textContent = '녹음 시작을 누르고 마이크를 허용하세요.';
     start.disabled = false;
   }
@@ -45,7 +50,31 @@ window.addEventListener('message', event => {
   }
 });
 
+listen.addEventListener('click', () => {
+  if (!questionText || listen.disabled) return;
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    status.textContent = '이 브라우저에서는 질문 음성을 재생할 수 없습니다.';
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(questionText);
+  const korean = /[가-힣]/u.test(questionText);
+  utterance.lang = korean ? 'ko-KR' : 'zh-CN';
+  utterance.rate = 0.86;
+  const language = korean ? /^ko/i : /^zh(-CN)?/i;
+  const voice = window.speechSynthesis.getVoices().find(item => language.test(item.lang));
+  if (voice) utterance.voice = voice;
+  utterance.onerror = event => {
+    if (event.error !== 'canceled' && event.error !== 'interrupted' && !start.disabled) {
+      status.textContent = '질문 음성을 재생하지 못했습니다. 다시 눌러 주세요.';
+    }
+  };
+  window.speechSynthesis.speak(utterance);
+});
+
 start.addEventListener('click', async () => {
+  window.speechSynthesis?.cancel();
+  listen.disabled = true;
   start.disabled = true;
   status.textContent = '마이크 연결 중입니다.';
   try {
@@ -69,6 +98,7 @@ start.addEventListener('click', async () => {
       if (!audio.size) {
         status.textContent = '녹음된 소리가 없습니다. 다시 시도해 주세요.';
         start.disabled = false;
+        listen.disabled = !questionText;
         return;
       }
       status.textContent = '시험 화면으로 답변을 전달하는 중입니다.';
@@ -79,6 +109,7 @@ start.addEventListener('click', async () => {
       status.textContent = '녹음 중 오류가 발생했습니다. 다시 시도해 주세요.';
       stop.disabled = true;
       start.disabled = false;
+      listen.disabled = !questionText;
     });
     const preparationEnds = Date.now() + prepareSeconds * 1000;
     let deadline = 0;
@@ -90,7 +121,7 @@ start.addEventListener('click', async () => {
       }
       if (!deadline) {
         try { recorder.start(); }
-        catch (error) { releaseMicrophone(); status.textContent = '녹음을 시작하지 못했습니다.'; start.disabled = false; return; }
+        catch (error) { releaseMicrophone(); status.textContent = '녹음을 시작하지 못했습니다.'; start.disabled = false; listen.disabled = !questionText; return; }
         deadline = Date.now() + seconds * 1000;
         stop.disabled = false;
       }
@@ -106,6 +137,7 @@ start.addEventListener('click', async () => {
       ? '브라우저에서 이 화면의 마이크를 허용한 뒤 다시 시도해 주세요.'
       : '마이크를 사용할 수 없습니다. 기기 설정을 확인하거나 시험 화면으로 돌아가세요.';
     start.disabled = false;
+    listen.disabled = !questionText;
   }
 });
 
@@ -114,6 +146,7 @@ stop.addEventListener('click', () => {
 });
 document.getElementById('cancel').addEventListener('click', () => {
   cancelled = true;
+  window.speechSynthesis?.cancel();
   releaseMicrophone();
   send('tsc-cancel');
   window.close();
