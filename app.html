@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root{--blue:#244b76;--blue2:#3570aa;--ink:#183047;--muted:#657484;--bg:#faf8f2;--card:#fff;--line:#dbe3e9;--red:#c33f4c;--green:#287a59}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:0 auto;min-height:100vh;padding:18px 16px 96px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{font-weight:800;color:var(--blue);font-size:20px}
+    .teacher-link{border:0;background:transparent;color:var(--muted);font-size:13px}.screen{display:none}.screen.active{display:block}
+    h1{font-size:26px;line-height:1.35;margin:10px 0 8px}h2{font-size:21px;color:var(--blue);margin:8px 0 18px}h3{font-size:17px;margin:18px 0 10px}
+    .lead{color:var(--muted);margin:0 0 24px;line-height:1.6}.mode-grid{display:grid;gap:12px}.mode-card{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #244b7610}
+    .mode-card--class{background:#d8efff;border-color:#add6f5}
+    .mode-card--exam{background:#195ba7;border-color:#195ba7}
+    .mode-card.mode-card--exam strong,.mode-card.mode-card--exam span{color:#fff}
+    .mode-card--tsc{background:#e8ebef;border-color:#ccd2da}
+    .mode-card strong{display:block;color:var(--blue);font-size:20px;margin-bottom:5px}.mode-card span{color:var(--muted);line-height:1.5}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:14px;font-weight:700}
+    input,select,textarea{width:100%;border:1px solid #bcc9d3;border-radius:10px;background:#fff;padding:12px;color:var(--ink)}textarea{min-height:90px;resize:vertical}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:750}.btn.primary{background:var(--blue);color:#fff}.btn.secondary{background:#eaf1f7;color:var(--blue)}.btn.danger{background:#f9e8e9;color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .back{border:0;background:transparent;color:var(--blue);padding:4px 0 12px;font-weight:700}.statusbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--muted);font-size:14px}
+    .timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--blue)}.timer.warn{color:var(--red)}
+    .question{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 28px #244b7612}.hanzi{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:29px;font-weight:750;line-height:1.5;word-break:keep-all}.pinyin{font-size:16px;color:var(--blue2);margin-top:10px;line-height:1.6}.korean{font-size:15px;color:var(--muted);margin-top:8px;line-height:1.6}
+    .audio-row{display:flex;gap:9px;margin:18px 0}.record-area{text-align:center;padding:10px 0}.record-btn{width:104px;height:104px;border-radius:50%;border:7px solid #e1eaf1;background:var(--blue);color:#fff;font-weight:800;font-size:16px;box-shadow:0 8px 24px #244b7630}.record-btn.recording{background:var(--red);animation:pulse 1.3s infinite}@keyframes pulse{50%{box-shadow:0 0 0 13px #c33f4c20}}
+    .record-status{min-height:24px;color:var(--muted);margin-top:10px}.preview{width:100%;margin-top:12px}.reveal{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.reveal button{width:100%;text-align:left;border:0;background:#f1f5f8;color:var(--blue);border-radius:10px;padding:12px;font-weight:750}.reveal-content{display:none;padding:13px 8px 3px}.reveal-content.open{display:block}
+    .vocab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.vocab-item{background:#f6f7f4;border-radius:9px;padding:9px}.vocab-item b{font-size:18px}.vocab-item small{display:block;color:var(--muted);margin-top:4px}
+    .notice{border-radius:10px;padding:12px 14px;margin:12px 0;background:#eaf1f7;color:var(--blue);line-height:1.5}.notice.error{background:#f9e8e9;color:var(--red)}.notice.ok{background:#e7f4ed;color:var(--green)}
+    .loading{position:fixed;inset:0;background:#ffffffc9;display:none;align-items:center;justify-content:center;z-index:50;font-weight:800;color:var(--blue)}.loading.show{display:flex}
+    dialog{width:min(720px,94vw);max-height:90vh;border:0;border-radius:16px;padding:0;box-shadow:0 20px 80px #0004}dialog::backdrop{background:#10283a80}.dialog-body{padding:20px;overflow:auto;max-height:90vh}
+    .admin-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}.admin-tabs button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#eaf1f7;color:var(--blue)}.admin-pane{display:none}.admin-pane.active{display:block}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top;white-space:nowrap}th{background:#f0f4f7;color:var(--blue);position:sticky;top:0}.badge{display:inline-block;padding:3px 7px;border-radius:12px;background:#eaf1f7;color:var(--blue);font-size:11px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#f2f5f7;border-radius:10px;padding:12px;text-align:center}.metric b{display:block;font-size:22px;color:var(--blue)}
+    @media(min-width:640px){.mode-grid{grid-template-columns:repeat(3,1fr)}.mode-card{min-height:170px}.app{padding-top:28px}}
+  </style>
+</head>
+<body>
+<div class="loading" id="loading">처리 중입니다…</div>
+<main class="app">
+  <header><div class="brand">TSC 말하기 연습</div></header>
+
+  <section id="home" class="screen active">
+    <h1>중국어로 듣고,<br>직접 말해 보세요</h1>
+    <p class="lead">수업 복습부터 기말고사, TSC 실전 연습까지 스마트폰으로 진행합니다.</p>
+    <div class="mode-grid">
+      <button class="mode-card mode-card--class" onclick="showScreen('classSetup')"><strong>① 수업 연습</strong><span>주차별로 질문을 듣고 힌트와 모범답안을 확인합니다.</span></button>
+      <button class="mode-card mode-card--exam" onclick="openExamSetup()"><strong>② 기말고사</strong><span>학번과 이름을 입력하고 녹음 과제를 제출합니다.</span></button>
+      <button class="mode-card mode-card--tsc" onclick="showScreen('tscSetup')"><strong>③ TSC 실전</strong><span>파트별 힌트 학습과 시간 제한 모의시험을 연습합니다.</span></button>
+    </div>
+    <div id="homeNotice"></div>
+  </section>
+
+  <section id="classSetup" class="screen">
+    <button class="back" onclick="showScreen('home')">← 처음으로</button><h2>수업 연습</h2>
+    <div class="panel">
+      <div class="field"><label>연습 범위</label><select id="classWeek"></select></div>
+      <div class="field"><label>문제 수</label><select id="classCount"><option>3</option><option selected>5</option><option>10</option></select></div>
+      <button class="btn primary" onclick="beginClass()">연습 시작</button>
+    </div>
+  </section>
+
+  <section id="examSetup" class="screen">
+    <button class="back" onclick="showScreen('home')">← 처음으로</button><h2>기말고사</h2>
+    <div class="notice" id="recordingConsentInfo"><strong>답변 녹음 및 제출 안내</strong><p>기말고사 평가를 위해 이름·학번과 문항별 답변 음성을 수집합니다. 녹음 완료 후 답변을 들어볼 수 있고, ‘이 답변 제출하고 다음’ 또는 ‘마지막 답변 제출 및 시험 종료’를 누를 때 해당 녹음이 담당 교수의 Google Drive에 저장됩니다. 담당 교수는 제출 현황에서 답변을 확인할 수 있습니다.</p><p>동의하지 않거나 녹음 자료의 보관·삭제에 관해 문의하려면 시험을 시작하기 전에 담당 교수에게 연락하세요.</p><label><input type="checkbox" id="recordingConsent" aria-describedby="recordingConsentInfo" onchange="updateExamStartButton()"> 안내를 읽었으며, 기말고사 평가를 위한 답변 녹음·저장·제출에 동의합니다.</label><p>시험 중 화면이 숨겨지거나 다시 표시되거나 새로고침이 감지되면, 문항 순서와 시각이 교수용 기록에 남습니다.</p></div>
+    <div class="panel">
+      <div class="field"><label for="examId">시험</label><select id="examId" onchange="updateExamStartButton()" disabled></select></div>
+      <div class="field"><label>학번</label><input id="studentId" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label>이름</label><input id="studentName" autocomplete="name"></div>
+      <button class="btn primary" id="examStartBtn" onclick="beginExam()" disabled>시험 시작</button>
+    </div>
+  </section>
+
+  <section id="tscSetup" class="screen">
+    <button class="back" onclick="showScreen('home')">← 처음으로</button><h2>TSC 실전</h2>
+    <div class="panel">
+      <div class="field"><label>학습 방식</label><select id="tscSubmode"><option value="LEARN">힌트 학습</option><option value="MOCK">실전 모의시험</option></select></div>
+      <div class="field"><label>TSC 파트</label><select id="tscPart"></select></div>
+      <div class="field" id="tscCountField"><label>문제 수</label><select id="tscCount"><option>3</option><option selected>5</option><option>10</option></select></div>
+      <div class="notice" id="timingNote"></div>
+      <button class="btn primary" onclick="beginTsc()">시작</button>
+    </div>
+  </section>
+
+  <section id="session" class="screen">
+    <p id="examStudent" hidden></p>
+    <div class="statusbar"><span id="progress"></span><span id="timer" class="timer"></span><button id="previewExitBtn" class="btn secondary" style="display:none;padding:8px 12px" onclick="resetApp()">미리보기 종료</button></div>
+    <article class="question">
+      <div class="hanzi" id="questionChinese"></div>
+      <img id="questionImage" alt="문제 그림" hidden style="max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:12px auto;display:none">
+      <div class="pinyin" id="questionPinyin"></div>
+      <div class="korean" id="questionKorean" hidden></div>
+      <div class="audio-row"><button class="btn secondary" id="listenBtn" onclick="playQuestion()">🔊 질문 듣기</button></div>
+      <div class="record-area">
+        <button class="record-btn" id="recordBtn" onclick="toggleRecording()">● 녹음</button>
+        <button class="btn secondary" id="examRecordingFallback" onclick="openAudioRecorder()" hidden>호환 녹음 화면 열기</button>
+    <div class="record-status" id="recordStatus">버튼을 눌러 답변을 녹음하세요.</div>
+        <label id="audioAttachment" hidden>녹음 파일 첨부 <input type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg" onchange="attachAnswer(this)"></label>
+        <audio id="recordPreview" class="preview" controls hidden></audio>
+      </div>
+      <div id="helpArea">
+        <div class="reveal"><button onclick="toggleReveal('hintContent')">답변 힌트 보기</button><div class="reveal-content" id="hintContent"></div></div>
+        <div class="reveal"><button onclick="toggleReveal('vocabContent')">핵심 단어 보기</button><div class="reveal-content" id="vocabContent"></div></div>
+        <div class="reveal"><button onclick="toggleReveal('answerContent')">모범답안 보기</button><div class="reveal-content" id="answerContent"></div></div>
+      </div>
+      <div id="sessionNotice"></div>
+      <div class="actions">
+        <button class="btn secondary" id="prevBtn" onclick="previousQuestion()">이전</button>
+        <button class="btn secondary" id="retryBtn" onclick="discardAndRetry()">재녹음</button>
+        <button class="btn primary" id="nextBtn" onclick="nextQuestion()">다음</button>
+      </div>
+    </article>
+  </section>
+
+  <section id="complete" class="screen">
+    <h2 id="completeTitle">완료했습니다</h2><div class="panel"><div id="completeMessage"></div><div class="actions"><button class="btn primary" onclick="resetApp()">처음으로</button><button class="btn secondary" id="compareBtn" onclick="showMockAnswers()" hidden>모범답안 비교</button></div></div>
+  </section>
+</main>
+
+<dialog id="adminDialog"><div class="dialog-body">
+  <div id="adminLogin">
+    <h2>교사용 관리</h2><div class="field"><label>관리자 코드</label><input id="adminCode" type="password"></div>
+    <div id="adminLoginNotice"></div><div class="actions"><button class="btn primary" onclick="loginAdmin()">로그인</button><button class="btn secondary" onclick="closeAdmin()">닫기</button></div>
+  </div>
+  <div id="adminApp" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>교사용 관리</h2><button class="btn secondary" onclick="closeAdmin()">닫기</button></div>
+    <div class="summary" id="adminSummary"></div>
+    <div class="admin-tabs">
+      <button onclick="adminTab('questions')">문제은행</button><button onclick="adminTab('queue')">추출 검토</button>
+      <button onclick="adminTab('exams')">시험 설정</button><button onclick="adminTab('submissions')">제출 현황</button>
+      <button onclick="adminTab('source')">자료 등록</button><button onclick="adminTab('security')">보안 설정</button>
+    </div>
+    <div id="pane-questions" class="admin-pane active">
+      <div class="actions"><input id="questionSearch" placeholder="문제·주차·주제 검색" oninput="renderQuestions()" style="flex:1"><button class="btn primary" onclick="editQuestion()">문제 추가</button></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>범위</th><th>질문</th><th>상태</th><th>관리</th></tr></thead><tbody id="questionRows"></tbody></table></div>
+    </div>
+    <div id="pane-queue" class="admin-pane"><div class="table-wrap"><table><thead><tr><th>주차</th><th>질문</th><th>출처</th><th>상태</th><th>관리</th></tr></thead><tbody id="queueRows"></tbody></table></div></div>
+    <div id="pane-exams" class="admin-pane">
+      <div class="panel"><h3>시험 만들기·수정</h3>
+        <div class="field"><label>시험 ID</label><input id="aeId" placeholder="MID-2026"></div><div class="field"><label>시험명</label><input id="aeTitle"></div>
+        <div class="field"><label>주차(쉼표 구분)</label><input id="aeWeeks" placeholder="10주차,12주차"></div>
+        <div class="field"><label>출제 방식</label><span>공통 1문항 + 초급 무작위 1문항 + 중급 무작위 1문항</span></div><div class="field"><label>문항당 제한시간(초)</label><input id="aeSeconds" type="number" value="30"></div>
+        <div class="field"><label>응시 시작</label><input id="aeStart" type="datetime-local"></div><div class="field"><label>응시 종료</label><input id="aeEnd" type="datetime-local"></div>
+        <label><input id="aeBack" type="checkbox" style="width:auto"> 이전 문제 허용</label><br><label><input id="aeRetry" type="checkbox" checked style="width:auto"> 재녹음 허용</label><br><label><input id="aeResubmit" type="checkbox" style="width:auto"> 재제출 허용</label>
+        <div class="actions"><button class="btn primary" onclick="saveExam()">시험 저장</button><button class="btn secondary" onclick="previewExam()">시험 미리보기</button></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>시험명</th><th>범위</th><th>문제 수</th></tr></thead><tbody id="examRows"></tbody></table></div>
+    </div>
+    <div id="pane-submissions" class="admin-pane"><div class="table-wrap"><table><thead><tr><th>제출시각</th><th>학번·이름</th><th>문제</th><th>파일</th><th>상태</th></tr></thead><tbody id="submissionRows"></tbody></table></div></div>
+    <div id="pane-source" class="admin-pane"><div class="panel">
+      <p class="lead">Word 또는 PDF를 등록하면 원본과 추출본을 저장하고 검토 대기열에 넣습니다. 승인 전에는 학생에게 출제되지 않습니다.</p>
+      <div class="field"><label>주차</label><input id="sourceWeek" placeholder="13주차"></div><div class="field"><label>파일</label><input id="sourceFile" type="file" accept=".pdf,.doc,.docx"></div>
+      <button class="btn primary" onclick="stageSource()">추출 대기 등록</button><div id="sourceNotice"></div>
+    </div></div>
+  </div>
+<div id="pane-security" class="admin-pane"><div class="panel">
+  <h3>관리자 코드 변경</h3>
+  <p class="lead">학생에게 공유하지 않을 8자 이상의 새 코드를 입력하세요.</p>
+  <div class="field"><label>새 관리자 코드</label><input id="newAdminCode" type="password" autocomplete="new-password"></div>
+  <div class="field"><label>새 관리자 코드 확인</label><input id="newAdminCodeConfirm" type="password" autocomplete="new-password"></div>
+  <button class="btn primary" onclick="changeAdminCode()">관리자 코드 변경</button><div id="adminCodeNotice"></div>
+</div></div>
+</div></dialog>
+
+<dialog id="questionDialog"><div class="dialog-body"><h2>문제 편집</h2>
+  <div class="field"><label>문제 ID</label><input id="qId"></div><div class="field"><label>모드</label><select id="qMode"><option value="CLASS">수업</option><option value="TSC">TSC</option></select></div>
+  <div class="field"><label>주차</label><input id="qWeek"></div><div class="field"><label>TSC 파트</label><input id="qPart"></div><div class="field"><label>주제</label><input id="qTopic"></div>
+  <div class="field"><label>중국어 질문</label><textarea id="qChinese"></textarea></div><div class="field"><label>질문 병음</label><textarea id="qPinyin"></textarea></div><div class="field"><label>한국어 해석</label><textarea id="qKorean"></textarea></div>
+  <div class="field"><label>모범답안</label><textarea id="qAnswer"></textarea></div><div class="field"><label>모범답안 병음</label><textarea id="qAnswerPinyin"></textarea></div><div class="field"><label>모범답안 한국어</label><textarea id="qAnswerKorean"></textarea></div>
+  <div class="field"><label>답변 힌트</label><textarea id="qHint"></textarea></div><div class="field"><label>힌트 병음</label><textarea id="qHintPinyin"></textarea></div>
+  <div class="field"><label>핵심 어휘 JSON</label><textarea id="qVocab" placeholder='[{"chinese":"喜欢","pinyin":"xǐhuan","meaning":"좋아하다"}]'></textarea></div>
+  <div class="actions"><button class="btn primary" onclick="saveQuestion()">저장</button><button class="btn secondary" onclick="document.getElementById('questionDialog').close()">취소</button></div>
+</div></dialog>
+
+<script>
+  let publicConfig={weeks:[],tscParts:[],timing:{}},session=null,currentIndex=0,mediaRecorder=null,mediaStream=null,chunks=[],currentBlob=null,recordTimer=null,countdownTimer=null,recordStartedAt=0,adminToken='',adminData=null,editingQueueId='';
+  const $=id=>document.getElementById(id);
+  const bridge=document.createElement('iframe');
+  bridge.hidden=true;
+  bridge.title='TSC 시험 서버';
+  let endpoint;
+  const pendingCalls=new Map();
+  const bridgeReady=new Promise(resolve=>{
+    window.addEventListener('message',event=>{
+      const source=event.source;
+      const data=event.data;
+      if(!source || !/^https:\/\/(script\.google\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/i.test(event.origin)) return;
+      if(!endpoint && data?.type==='tsc-student-ready' &&
+        (source===bridge.contentWindow || source.parent===bridge.contentWindow)){
+        endpoint={source,origin:event.origin};
+        resolve();
+      }
+      if(!endpoint || source!==endpoint.source || event.origin!==endpoint.origin || data?.type!=='tsc-result') return;
+      const call=pendingCalls.get(data.id);
+      if(!call) return;
+      pendingCalls.delete(data.id);
+      clearTimeout(call.timeout);
+      if(data.ok) call.resolve(data.value);
+      else call.reject(new Error(data.value));
+    });
+  });
+  const bridgeTimeout=new Promise(resolve=>setTimeout(resolve,20000));
+  bridge.src='https://script.google.com/macros/s/AKfycbwPHneLt1HdWX3sdUx_cAQ5uMxQp-kh8XnhW-Te4OF4nRmFlgI_1vwDEfJSMy0BejyVQg/exec?studentBridge=1';
+  document.body.append(bridge);
+  async function gas(name,...args){
+    await Promise.race([bridgeReady,bridgeTimeout]);
+    if(!endpoint) throw new Error('시험 서버에 연결할 수 없습니다. 페이지를 새로고침해 주세요.');
+    return new Promise((resolve,reject)=>{
+      const id=crypto.randomUUID();
+      const timeout=setTimeout(()=>{
+        pendingCalls.delete(id);
+        reject(new Error('시험 서버의 응답이 늦어지고 있습니다. 다시 시도해 주세요.'));
+      },90000);
+      pendingCalls.set(id,{resolve,reject,timeout});
+      endpoint.source.postMessage({type:'tsc-call',id,name,args},endpoint.origin);
+    });
+  }
+  function setLoading(v){$('loading').classList.toggle('show',v)}function notice(id,msg,type=''){const el=$(id);el.innerHTML=msg?'<div class="notice '+type+'">'+escapeHtml(msg)+'</div>':''}
+  function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');const student=$('examStudent');const verified=id==='session' && session?.student;student.hidden=!verified;student.textContent=verified?'학번 '+verified.id+' · 이름 '+verified.name:'';window.scrollTo(0,0)}
+  async function init(){try{publicConfig=await gas('getPublicConfig');$('classWeek').innerHTML='<option value="ALL">전체 누적 복습</option>'+publicConfig.weeks.map(w=>'<option>'+escapeHtml(w)+'</option>').join('');$('tscPart').innerHTML=publicConfig.tscParts.map(p=>'<option value="'+p+'">제'+p+'부분</option>').join('');updateTiming()}catch(e){notice('homeNotice',e.message,'error')}}
+  $('tscSubmode').addEventListener('change',updateTiming);$('tscPart').addEventListener('change',updateTiming);
+  function updateTiming(){const part=$('tscPart').value,t=publicConfig.timing[part],mock=$('tscSubmode').value==='MOCK';$('tscCountField').style.display=mock?'none':'grid';$('timingNote').textContent=t?(mock?'공식 구성에 맞춰 '+t.count+'문항, 준비 '+t.prepareSeconds+'초, 답변 '+t.answerSeconds+'초로 진행합니다.':'제'+part+'부분 공식 시간은 준비 '+t.prepareSeconds+'초, 답변 '+t.answerSeconds+'초입니다.'):'자료가 등록된 파트만 선택할 수 있습니다.'}
+  async function beginClass(){await beginPractice({mode:'CLASS',week:$('classWeek').value,count:Number($('classCount').value),submode:'LEARN'})}
+  async function beginTsc(){const part=$('tscPart').value,submode=$('tscSubmode').value,t=publicConfig.timing[part];await beginPractice({mode:'TSC',part,count:submode==='MOCK'?t.count:Number($('tscCount').value),submode})}
+  async function beginPractice(req){setLoading(true);try{$('previewExitBtn').style.display='none';session=await gas('startPractice',req);session.mode=req.mode;session.submode=req.submode;session.timing=req.part?publicConfig.timing[req.part]:null;session.localRecordings={};currentIndex=0;showScreen('session');renderQuestion();if(req.submode==='MOCK')startMockQuestion()}catch(e){alert(e.message)}finally{setLoading(false)}}
+  function updateExamStartButton(){
+    const exam=$('examId');
+    $('examStartBtn').disabled=!$('recordingConsent').checked || exam.disabled || !exam.value;
+  }
+
+  async function openExamSetup(){
+    showScreen('examSetup');
+    const select = $('examId');
+    select.disabled = true;
+    updateExamStartButton();
+    select.replaceChildren(new Option('시험 목록을 불러오는 중입니다.', ''));
+    try {
+      const exams = await gas('listOpenExams');
+      select.replaceChildren(...exams.map(exam => new Option(exam.title, exam.id)));
+      if (exams.length > 1) select.prepend(new Option('시험을 선택하세요.', ''));
+      if (!exams.length) select.append(new Option('현재 응시 가능한 시험이 없습니다.', ''));
+      select.selectedIndex = 0;
+      select.disabled = !exams.length;
+    } catch (error) {
+      select.replaceChildren(new Option('시험 목록을 불러오지 못했습니다.', ''));
+      alert(error.message);
+    } finally {
+      updateExamStartButton();
+    }
+  }
+
+  async function beginExam(){if(!$('recordingConsent').checked)return;if(!$('examId').value){alert('응시할 시험을 선택하세요.');return}setLoading(true);try{$('previewExitBtn').style.display='none';session=await gas('startExam',{recordingConsent:$('recordingConsent').checked,examId:$('examId').value,studentId:$('studentId').value,name:$('studentName').value});session.mode='EXAM';currentIndex=0;startExamScreenTracking();showScreen('session');renderQuestion();updateTimer('녹음 시간',60)}catch(e){alert(e.message)}finally{setLoading(false)}}
+  function currentQuestion(){return session.questions[currentIndex]}
+  function renderQuestion(){$('examRecordingFallback').hidden=true;if(session?.mode==='EXAM'&&screenLog){screenLog.question=currentIndex+1;saveExamScreenTracking();}clearTimers();$('audioAttachment').hidden=true;const q=currentQuestion();currentBlob=session.localRecordings?.[q.id]||null;$('recordPreview').hidden=!currentBlob;if(currentBlob)$('recordPreview').src=URL.createObjectURL(currentBlob);else $('recordPreview').removeAttribute('src');notice('sessionNotice','');$('progress').textContent=(currentIndex+1)+' / '+session.questions.length+(q.week?' · '+q.week:'')+(session.mode==='TSC'&&q.tscPart?' · 제'+q.tscPart+'부분':'');$('timer').textContent='';$('questionChinese').textContent=q.questionChinese;$('questionPinyin').textContent=q.questionPinyin||'';$('questionKorean').textContent=q.questionKorean||'';$('questionImage').hidden=true;$('questionImage').style.display='none';if(q.imageFileId)loadImage(q);$('helpArea').style.display=session.sessionType==='PRACTICE'?'block':'none';$('hintContent').innerHTML='<div class="hanzi" style="font-size:20px">'+escapeHtml(q.hintChinese||'')+'</div><div class="pinyin">'+escapeHtml(q.hintPinyin||'')+'</div><div class="korean">'+escapeHtml(q.hintKorean||'')+'</div>';$('answerContent').innerHTML='<div class="hanzi" style="font-size:20px">'+escapeHtml(q.modelAnswerChinese||'')+'</div><div class="pinyin">'+escapeHtml(q.modelAnswerPinyin||'')+'</div><div class="korean">'+escapeHtml(q.modelAnswerKorean||'')+'</div>';$('vocabContent').innerHTML='<div class="vocab">'+(q.coreVocabulary||[]).map(v=>'<div class="vocab-item"><b>'+escapeHtml(v.chinese)+'</b><small>'+escapeHtml(v.pinyin)+' · '+escapeHtml(v.meaning)+'</small></div>').join('')+'</div>';document.querySelectorAll('.reveal-content').forEach(x=>x.classList.remove('open'));$('recordStatus').textContent=currentBlob?'저장된 녹음을 다시 들을 수 있습니다.':'버튼을 눌러 답변을 녹음하세요.';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordBtn').textContent='● 녹음';const examLike=session.mode==='EXAM'||session.mode==='EXAM_PREVIEW';$('prevBtn').disabled=currentIndex===0||(examLike&&!session.exam.allowBack);$('retryBtn').style.display=examLike&&!session.exam.allowRerecord?'none':'inline-block';const last=currentIndex===session.questions.length-1;$('nextBtn').textContent=session.mode==='EXAM'?(last?'마지막 답변 제출 및 시험 종료':'이 답변 제출하고 다음'):(last?'완료':'다음')}
+  async function loadImage(q){try{const im=await gas('loadQuestionImage',{sessionToken:session.sessionToken,questionId:q.id});if(im){$('questionImage').src='data:'+im.mimeType+';base64,'+im.base64;$('questionImage').hidden=false;$('questionImage').style.display='block'}}catch(e){}}
+  const BASIC_VOCABULARY=new Set(['我','你','您','他','她','我们','你们','他们','她们','是','在','的','了','吗','呢','吧']);
+  function toggleReveal(id){
+    const area=$(id),q=currentQuestion();
+    if(id==='hintContent'&&!area.querySelector('.question-translation')){
+      const translation=document.createElement('div');
+      translation.className='korean question-translation';
+      translation.style.marginBottom='12px';
+      translation.textContent='질문 뜻: '+(q.questionKorean||'');
+      area.prepend(translation);
+    }
+    if(id==='vocabContent'){
+      const words=(q.coreVocabulary||[]).filter(v=>v&&v.chinese&&!BASIC_VOCABULARY.has(String(v.chinese).trim())).slice(0,5);
+      area.innerHTML='<div class="vocab">'+words.map(v=>'<div class="vocab-item"><b>'+escapeHtml(v.chinese)+'</b><small>'+escapeHtml(v.pinyin)+' · '+escapeHtml(v.meaning)+'</small></div>').join('')+'</div>';
+    }
+    area.classList.toggle('open');
+  }
+  async function playQuestion(){const q=currentQuestion();try{if(q.hasCachedAudio&&session.mode!=='EXAM_PREVIEW'){const a=await gas('loadQuestionAudio',{sessionToken:session.sessionToken,questionId:q.id});if(a){const audio=new Audio('data:'+a.mimeType+';base64,'+a.base64);await audio.play();return}}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q.questionChinese);const korean=/[가-힣]/u.test(q.questionChinese);u.lang=korean?'ko-KR':'zh-CN';u.rate=.86;const language=korean?/^ko/i:/^zh(-CN)?/i;const voice=speechSynthesis.getVoices().find(v=>language.test(v.lang));if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){notice('sessionNotice','질문 음성을 재생하지 못했습니다. 다시 시도해 주세요.','error')}}
+  async function requestMic(){if(mediaStream&&mediaStream.active)return mediaStream;if(!navigator.mediaDevices?.getUserMedia)throw new Error('이 브라우저는 마이크 녹음을 지원하지 않습니다. 최신 Safari 또는 Chrome을 사용하세요.');mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return mediaStream}
+  function supportedMime(){return ['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||''}
+  const audioHost = 'https://maolang8.github.io';
+  let audioWindow = null;
+  let audioRequest = null;
+  let audioWatch = null;
+  function releaseAudioWindow() {
+    clearInterval(audioWatch);
+    audioWindow = null;
+    audioRequest = null;
+    $('recordBtn').disabled = Boolean(currentBlob && session?.exam && !session.exam.allowRerecord);
+    $('nextBtn').disabled = false;
+    $('prevBtn').disabled = currentIndex===0 || Boolean(session?.exam && !session.exam.allowBack);
+    $('retryBtn').disabled = false;
+  }
+  function audioError(message) {
+    releaseAudioWindow();
+    $('audioAttachment').hidden = Boolean(currentBlob && session?.exam && !session.exam.allowRerecord);
+    notice('sessionNotice',message,'error');
+  }
+  let inlineExamRecording = null;
+  function toggleRecording() {
+    if(session?.mode==='EXAM' || session?.mode==='EXAM_PREVIEW'){
+      if(inlineExamRecording?.recorder?.state==='recording') inlineExamRecording.recorder.stop();
+      else if(!inlineExamRecording) void recordExamInline();
+    }else openAudioRecorder();
+  }
+  async function recordExamInline(){
+    const run={session,id:currentQuestion().id,recorder:null,clock:null,stream:null};
+    inlineExamRecording=run;
+    for(const id of ['recordBtn','nextBtn','prevBtn','retryBtn']) $(id).disabled=true;
+    $('examRecordingFallback').hidden=true;
+    notice('sessionNotice','');
+    $('recordStatus').textContent='마이크 연결 중입니다.';
+    function release(){
+      clearInterval(run.clock);
+      run.stream?.getTracks().forEach(track=>track.stop());
+      if(mediaStream===run.stream) mediaStream=null;
+      if(inlineExamRecording!==run) return;
+      inlineExamRecording=null;
+      $('recordBtn').classList.remove('recording');
+      $('recordBtn').textContent='● 녹음';
+      releaseAudioWindow();
+    }
+    function failed(){
+      release();
+      if(session!==run.session || currentQuestion()?.id!==run.id) return;
+      updateTimer('녹음 시간',60);
+      $('recordStatus').textContent='이 브라우저에서 화면 내 마이크를 사용할 수 없습니다.';
+      $('examRecordingFallback').hidden=false;
+    }
+    try{
+      run.stream=await requestMic();
+      if(session!==run.session || currentQuestion()?.id!==run.id){release();return;}
+      const mime=supportedMime();
+      const recorder=new MediaRecorder(run.stream,mime?{mimeType:mime}:undefined);
+      run.recorder=recorder;
+      const parts=[];
+      recorder.ondataavailable=event=>{if(event.data.size) parts.push(event.data);};
+      recorder.onerror=failed;
+      recorder.onstop=()=>{
+        if(inlineExamRecording!==run) return;
+        const blob=new Blob(parts,{type:recorder.mimeType||parts[0]?.type||'audio/webm'});
+        if(!blob.size){failed();return;}
+        release();
+        if(session!==run.session || currentQuestion()?.id!==run.id) return;
+        receiveAudio(blob);
+        if(!session.exam.allowRerecord) $('recordBtn').disabled=true;
+        $('timer').textContent='녹음 완료';
+        $('timer').classList.remove('warn');
+      };
+      const preparationEnds=Date.now()+5000;
+      let recordingEnds=0;
+      const tick=()=>{
+        if(inlineExamRecording!==run) return;
+        const now=Date.now();
+        if(!recordingEnds && now<preparationEnds){
+          updateTimer('준비',Math.ceil((preparationEnds-now)/1000));
+          $('recordStatus').textContent='문제를 읽고 답변을 준비하세요.';
+          return;
+        }
+        if(!recordingEnds){
+          try{recorder.start();}catch(error){failed();return;}
+          recordingEnds=Date.now()+60000;
+          $('recordBtn').disabled=false;
+          $('recordBtn').classList.add('recording');
+          $('recordBtn').textContent='■ 녹음 완료';
+          $('recordStatus').textContent='녹음 중입니다.';
+        }
+        const seconds=Math.max(0,Math.ceil((recordingEnds-now)/1000));
+        updateTimer('녹음',Math.min(60,seconds));
+        if(!seconds && recorder.state==='recording'){
+          $('recordBtn').disabled=true;
+          clearInterval(run.clock);
+          recorder.stop();
+        }
+      };
+      run.clock=setInterval(tick,100);
+      tick();
+    }catch(error){failed();}
+  }
+  function openAudioRecorder() {
+    if (audioWindow || !session || (currentBlob && session.exam && !session.exam.allowRerecord)) return;
+    const nonce = crypto.randomUUID();
+    audioWindow = window.open(audioHost+'/tsc-audio-recorder/?v=exam60#'+new URLSearchParams({nonce,origin:location.origin}),'_blank');
+    if (!audioWindow) { audioError('녹음 탭이 차단되었습니다. 팝업을 허용하거나 녹음 파일을 첨부하세요.'); return; }
+    audioRequest = {nonce, session, id:currentQuestion().id, opened:Date.now(), ready:false};
+    for (const id of ['recordBtn','nextBtn','prevBtn','retryBtn']) $(id).disabled = true;
+    $('audioAttachment').hidden = true;
+    notice('sessionNotice','새 탭에서 녹음 시작을 누르세요.');
+    audioWatch = setInterval(() => {
+      if (audioWindow?.closed || (!audioRequest.ready && Date.now()-audioRequest.opened>15000)) {
+        audioWindow?.close();
+        audioError('녹음 탭에서 답변을 받지 못했습니다. 다시 시도하거나 파일을 첨부하세요.');
+      }
+    },500);
+  }
+  function receiveAudio(blob) {
+    $('examRecordingFallback').hidden=true;
+    currentBlob = blob;
+    session.localRecordings ||= {};
+    session.localRecordings[currentQuestion().id] = blob;
+    const preview = $('recordPreview');
+    if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+    preview.src = URL.createObjectURL(blob);
+    preview.hidden = false;
+    $('audioAttachment').hidden = true;
+    $('recordStatus').textContent = session.mode==='EXAM'?'녹음을 받았습니다. 재생한 뒤 제출 버튼을 누르세요.':'녹음을 받았습니다. 재생한 뒤 다음으로 진행하세요.';
+    notice('sessionNotice','');
+    if (session.mode!=='EXAM_PREVIEW') saveDraft(draftKey(),blob);
+  }
+  function attachAnswer(input) {
+    const file = input.files[0];
+    input.value = '';
+    if (!session || inlineExamRecording || audioWindow || !file || file.size===0 || (currentBlob && session.exam && !session.exam.allowRerecord)) return;
+    if (file.size>8*1024*1024) { audioError('8MB 이하 녹음 파일을 선택하세요.'); return; }
+    const mime = file.type.startsWith('audio/') ? file.type : ({m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',webm:'audio/webm',ogg:'audio/ogg'})[file.name.split('.').pop().toLowerCase()];
+    if (!mime) { audioError('음성 파일을 선택하세요.'); return; }
+    receiveAudio(file.slice(0,file.size,mime));
+    releaseAudioWindow();
+  }
+  window.addEventListener('message', event => {
+    const data = event.data;
+    if (!audioRequest || event.origin!==audioHost || event.source!==audioWindow || data?.nonce!==audioRequest.nonce || session!==audioRequest.session || currentQuestion()?.id!==audioRequest.id) return;
+    if (data.type==='tsc-ready') {
+      audioRequest.ready = true;
+      const exam=Boolean(session.exam);
+      const seconds = exam ? 60 : Number(session.timing?.answerSeconds || 30);
+      audioWindow.postMessage({type:'tsc-init',nonce:data.nonce,seconds,prepareSeconds:exam?5:0,question:currentQuestion().questionChinese},audioHost);
+    } else if (data.type==='tsc-cancel') {
+      audioError('녹음을 취소했습니다. 다시 녹음하거나 파일을 첨부하세요.');
+    } else if (data.type==='tsc-audio') {
+      if (!(data.audio instanceof Blob) || !data.audio.type.startsWith('audio/') || data.audio.size===0 || data.audio.size>8*1024*1024) {
+        audioWindow.close();
+        audioError('녹음 파일을 사용할 수 없습니다. 다시 시도하세요.');
+        return;
+      }
+      receiveAudio(data.audio);
+      audioWindow.postMessage({type:'tsc-received',nonce:data.nonce},audioHost);
+      releaseAudioWindow();
+    }
+  });
+  async function startRecording(){try{const stream=await requestMic();chunks=[];const mime=supportedMime();mediaRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);mediaRecorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mediaRecorder.onstop=async()=>{currentBlob=new Blob(chunks,{type:mediaRecorder.mimeType||chunks[0]?.type||'audio/webm'});const url=URL.createObjectURL(currentBlob);$('recordPreview').src=url;$('recordPreview').hidden=false;$('recordStatus').textContent='녹음이 완료되었습니다. 들어본 뒤 다음으로 진행하세요.';$('recordBtn').classList.remove('recording');$('recordBtn').textContent='● 녹음';await saveDraft(draftKey(),currentBlob)};mediaRecorder.start(500);recordStartedAt=Date.now();$('recordBtn').classList.add('recording');$('recordBtn').textContent='■ 정지';$('recordStatus').textContent='녹음 중입니다…';recordTimer=setInterval(()=>{$('recordStatus').textContent='녹음 중 · '+Math.floor((Date.now()-recordStartedAt)/1000)+'초'},500)}catch(e){notice('sessionNotice','마이크 권한을 허용한 뒤 다시 시도하세요. '+e.message,'error')}}
+  function stopRecording(){if(mediaRecorder?.state==='recording')mediaRecorder.stop();clearInterval(recordTimer)}
+  function clearTimers(){clearInterval(recordTimer);clearInterval(countdownTimer)}
+  function startMockQuestion(){const t=session.timing;if(!t)return;let remain=t.prepareSeconds;$('recordBtn').disabled=true;updateTimer('준비',remain);playQuestion();countdownTimer=setInterval(async()=>{remain--;updateTimer('준비',remain);if(remain<=0){clearInterval(countdownTimer);$('recordBtn').disabled=false;updateTimer('녹음 시간',t.answerSeconds)}},1000)}
+  function startAnswerCountdown(seconds,exam){let remain=seconds;updateTimer('답변',remain);countdownTimer=setInterval(()=>{remain--;updateTimer('답변',remain);if(remain<=0){clearInterval(countdownTimer);stopRecording();$('recordBtn').disabled=true;notice('sessionNotice','답변 시간이 종료되었습니다. 녹음을 확인한 뒤 제출하세요.','error')}},1000)}
+  function updateTimer(label,n){$('timer').textContent=label+' '+Math.max(0,n)+'초';$('timer').classList.toggle('warn',n<=5)}
+  function discardAndRetry(){stopRecording();currentBlob=null;$('recordPreview').hidden=true;deleteDraft(draftKey());$('recordStatus').textContent='다시 녹음하세요.';$('recordBtn').disabled=false;if(session.submode==='MOCK')startMockQuestion()}
+  async function previousQuestion(){if(currentIndex<=0)return;currentIndex--;renderQuestion()}
+  async function nextQuestion(){if(mediaRecorder?.state==='recording'){stopRecording();await delay(350)}if(session.mode==='EXAM'&&!currentBlob){notice('sessionNotice','답변을 녹음해야 다음 문제로 이동할 수 있습니다.','error');return}if(currentBlob&&session.mode==='EXAM'){setLoading(true);try{await uploadCurrent();notice('sessionNotice','녹음이 안전하게 저장되었습니다.','ok')}catch(e){notice('sessionNotice','업로드에 실패했습니다. 녹음은 이 기기에 임시 저장되어 있습니다. 네트워크를 확인하고 다시 눌러 주세요. '+e.message,'error');setLoading(false);return}setLoading(false)}else if(currentBlob){session.localRecordings[currentQuestion().id]=currentBlob}if(currentIndex<session.questions.length-1){currentIndex++;renderQuestion();if(session.submode==='MOCK')startMockQuestion();else if(session.mode==='EXAM'||session.mode==='EXAM_PREVIEW')updateTimer('녹음 시간',60);return}await completeSession()}
+  async function uploadCurrent(){const base64=await blobToBase64(currentBlob);const q=currentQuestion();await gas('uploadRecording',{sessionToken:session.sessionToken,questionId:q.id,mimeType:currentBlob.type||'audio/webm',base64});await deleteDraft(draftKey());currentBlob=null}
+  async function completeSession(){setLoading(true);try{if(session.mode==='EXAM'){await flushExamScreenEvents();const result=await gas('finishExam',{sessionToken:session.sessionToken});if(!result.completed)throw new Error('제출되지 않은 문제가 있습니다: '+result.missingQuestionIds.join(', '));clearExamScreenTracking();$('completeTitle').textContent='제출이 완료되었습니다';$('completeMessage').innerHTML='<div class="notice ok">'+result.submittedCount+'개 답변이 모두 저장되었습니다.</div>'}else if(session.mode==='EXAM_PREVIEW'){$('completeTitle').textContent='시험 미리보기를 완료했습니다';$('completeMessage').innerHTML='<div class="notice ok">미리보기에서는 응시·제출 기록과 Drive 녹음파일을 저장하지 않습니다.</div>'}else{$('completeTitle').textContent='연습을 완료했습니다';$('completeMessage').innerHTML='<p>답변 녹음과 문제 학습을 마쳤습니다. 같은 범위로 다시 연습할 수 있습니다.</p>'}$('compareBtn').hidden=session.sessionType!=='TSC_MOCK';showScreen('complete')}catch(e){notice('sessionNotice',e.message,'error')}finally{setLoading(false)}}
+  async function showMockAnswers(){setLoading(true);try{const answers=await gas('getSessionAnswers',{sessionToken:session.sessionToken});$('completeMessage').innerHTML=answers.map((q,i)=>'<div class="panel"><b>'+(i+1)+'. '+escapeHtml(q.questionChinese)+'</b><audio id="result-audio-'+i+'" class="preview" controls></audio><div class="hanzi" style="font-size:19px;margin-top:10px">'+escapeHtml(q.modelAnswerChinese)+'</div><div class="pinyin">'+escapeHtml(q.modelAnswerPinyin)+'</div><div class="korean">'+escapeHtml(q.modelAnswerKorean)+'</div></div>').join('');answers.forEach((q,i)=>{const b=session.localRecordings?.[q.id];if(b)$('result-audio-'+i).src=URL.createObjectURL(b);else $('result-audio-'+i).hidden=true});$('compareBtn').hidden=true}catch(e){alert(e.message)}finally{setLoading(false)}}
+  function resetApp(){clearExamScreenTracking();if(audioWindow){audioWindow.close();releaseAudioWindow()}stopRecording();speechSynthesis.cancel();$('previewExitBtn').style.display='none';session=null;currentIndex=0;showScreen('home')}
+  const delay=ms=>new Promise(r=>setTimeout(r,ms));function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
+  function draftKey(){return (session?.attemptId||session?.sessionToken||'session')+'|'+(currentQuestion()?.id||'q')}
+  function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('tsc-speaking-drafts',1);req.onupgradeneeded=()=>req.result.createObjectStore('recordings');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+  async function saveDraft(key,blob){try{const d=await db();const tx=d.transaction('recordings','readwrite');tx.objectStore('recordings').put(blob,key)}catch(e){}}
+  async function deleteDraft(key){try{const d=await db();const tx=d.transaction('recordings','readwrite');tx.objectStore('recordings').delete(key)}catch(e){}}
+  const examScreenKey='tsc-exam-screen-log';
+  let screenLog=null;
+  let screenLogRequest=null;
+  function saveExamScreenTracking(){
+    try {
+      if(screenLog) sessionStorage.setItem(examScreenKey,JSON.stringify(screenLog));
+      else sessionStorage.removeItem(examScreenKey);
+    } catch(error){}
+  }
+  function startExamScreenTracking(){
+    screenLog={token:session.sessionToken,events:[],hiddenAt:0,question:1};
+    saveExamScreenTracking();
+  }
+  function clearExamScreenTracking(){
+    screenLog=null;
+    saveExamScreenTracking();
+  }
+  function addExamScreenEvent(type,question,seconds){
+    const id=crypto.randomUUID();
+    screenLog.events.push({id,type,question,seconds:seconds??null,at:Date.now()});
+    saveExamScreenTracking();
+  }
+  async function flushExamScreenEvents(){
+    if(screenLogRequest) await screenLogRequest;
+    if(!screenLog?.events.length) return;
+    const log=screenLog;
+    const batch=log.events.slice(0,30);
+    screenLogRequest=gas('recordExamScreenEvents',{sessionToken:log.token,events:batch})
+      .then(()=>{
+        if(screenLog!==log) return;
+        log.events.splice(0,batch.length);
+        saveExamScreenTracking();
+      }).catch(()=>{});
+    await screenLogRequest;
+    screenLogRequest=null;
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(session?.mode!=='EXAM'||!screenLog||!$('session').classList.contains('active')) return;
+    if(document.hidden && !screenLog.hiddenAt){
+      screenLog.hiddenAt=Date.now();
+      screenLog.question=currentIndex+1;
+      addExamScreenEvent('숨김',screenLog.question);
+    }else if(!document.hidden && screenLog.hiddenAt){
+      const seconds=(Date.now()-screenLog.hiddenAt)/1000;
+      screenLog.hiddenAt=0;
+      addExamScreenEvent('복귀',screenLog.question,seconds);
+      void flushExamScreenEvents();
+    }
+  });
+  function recoverExamScreenLog(){
+    try {screenLog=JSON.parse(sessionStorage.getItem(examScreenKey));} catch(error){return;}
+    if(!screenLog) return;
+    if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+      addExamScreenEvent('새로고침',screenLog.question);
+    }
+    void flushExamScreenEvents();
+  }
+  recoverExamScreenLog();
+  window.addEventListener('beforeunload',e=>{if(inlineExamRecording||mediaRecorder?.state==='recording'||currentBlob){e.preventDefault();e.returnValue=''}})
+
+  function openAdmin(){$('adminDialog').showModal()}function closeAdmin(){$('adminDialog').close()}
+  async function loginAdmin(){setLoading(true);try{const r=await gas('adminLogin',$('adminCode').value);adminToken=r.adminToken;await refreshAdmin();$('adminLogin').hidden=true;$('adminApp').hidden=false}catch(e){notice('adminLoginNotice',e.message,'error')}finally{setLoading(false)}}
+  async function refreshAdmin(){adminData=await gas('adminDashboard',adminToken);$('adminSummary').innerHTML='<div class="metric"><b>'+adminData.questions.length+'</b>문제</div><div class="metric"><b>'+adminData.extractionQueue.filter(x=>x.status==='PENDING').length+'</b>검토 대기</div><div class="metric"><b>'+adminData.submissions.length+'</b>제출</div>';renderQuestions();$('queueRows').innerHTML=adminData.extractionQueue.map((q,i)=>'<tr><td>'+escapeHtml(q.week)+'</td><td>'+escapeHtml(q.questionChinese)+'</td><td>'+escapeHtml(q.sourceName)+'</td><td><span class="badge">'+escapeHtml(q.status)+'</span></td><td>'+(q.status==='PENDING'?'<button onclick="approveQueue('+i+')">검토·승인</button>':'')+'</td></tr>').join('');$('examRows').innerHTML=adminData.exams.map(e=>'<tr><td>'+escapeHtml(e.id)+'</td><td>'+escapeHtml(e.title)+'</td><td>'+escapeHtml(e.weeks.join(','))+'</td><td>'+e.questionCount+'</td></tr>').join('');$('submissionRows').innerHTML=adminData.submissions.map(s=>'<tr><td>'+escapeHtml(String(s['제출 시각']))+'</td><td>'+escapeHtml(s['학번']+' '+s['이름'])+'</td><td>'+escapeHtml(s['문제 ID'])+'</td><td><a target="_blank" href="https://drive.google.com/file/d/'+encodeURIComponent(s['녹음 파일 ID'])+'/view">듣기</a></td><td>'+escapeHtml(s['제출 상태'])+'</td></tr>').join('')}
+  function adminTab(name){document.querySelectorAll('.admin-pane').forEach(x=>x.classList.remove('active'));$('pane-'+name).classList.add('active')}
+  async function changeAdminCode(){
+    const next=$('newAdminCode').value,confirmCode=$('newAdminCodeConfirm').value;
+    if(next.length<8){notice('adminCodeNotice','관리자 코드는 8자 이상이어야 합니다.','error');return}
+    if(next!==confirmCode){notice('adminCodeNotice','새 관리자 코드가 서로 다릅니다.','error');return}
+    setLoading(true);
+    try{await gas('adminChangeCode',{adminToken,newCode:next});$('newAdminCode').value='';$('newAdminCodeConfirm').value='';notice('adminCodeNotice','관리자 코드가 변경되었습니다. 다음 로그인부터 새 코드를 사용하세요.','ok')}
+    catch(e){notice('adminCodeNotice',e.message,'error')}
+    finally{setLoading(false)}
+  }
+  function renderQuestions(){if(!adminData)return;const term=$('questionSearch').value.toLowerCase();$('questionRows').innerHTML=adminData.questions.filter(q=>!term||JSON.stringify(q).toLowerCase().includes(term)).slice(0,500).map(q=>{const i=adminData.questions.indexOf(q);return '<tr><td>'+escapeHtml(q.id)+'</td><td>'+escapeHtml(q.week||('TSC '+q.tscPart))+'</td><td>'+escapeHtml(q.questionChinese)+'</td><td>'+escapeHtml(q.enabled?'사용':'중지')+'</td><td><button onclick="editQuestion('+i+')">수정</button> <button onclick="disableQuestion('+i+')">중지</button></td></tr>'}).join('')}
+  function editQuestion(index){editingQueueId='';const q=Number.isInteger(index)?adminData.questions[index]:{};fillQuestionForm(q);$('questionDialog').showModal()}
+  function approveQueue(index){const q=adminData.extractionQueue[index];editingQueueId=q.queueId;fillQuestionForm(Object.assign({},q,{id:q.suggestedId}));$('questionDialog').showModal()}
+  function fillQuestionForm(q){$('qId').value=q.id||'';$('qMode').value=q.mode||'CLASS';$('qWeek').value=q.week||'';$('qPart').value=q.tscPart||'';$('qTopic').value=q.topic||'';$('qChinese').value=q.questionChinese||'';$('qPinyin').value=q.questionPinyin||'';$('qKorean').value=q.questionKorean||'';$('qAnswer').value=q.modelAnswerChinese||'';$('qAnswerPinyin').value=q.modelAnswerPinyin||'';$('qAnswerKorean').value=q.modelAnswerKorean||'';$('qHint').value=q.hintChinese||'';$('qHintPinyin').value=q.hintPinyin||'';$('qVocab').value=JSON.stringify(q.coreVocabulary||[],null,2)}
+  function questionFromForm(){let vocabulary=[];try{vocabulary=JSON.parse($('qVocab').value||'[]')}catch(e){throw new Error('핵심 어휘 JSON 형식을 확인하세요.')}return{id:$('qId').value,mode:$('qMode').value,week:$('qWeek').value,tscPart:$('qPart').value,topic:$('qTopic').value,difficulty:'초급',questionChinese:$('qChinese').value,questionPinyin:$('qPinyin').value,questionKorean:$('qKorean').value,modelAnswerChinese:$('qAnswer').value,modelAnswerPinyin:$('qAnswerPinyin').value,modelAnswerKorean:$('qAnswerKorean').value,hintChinese:$('qHint').value,hintPinyin:$('qHintPinyin').value,coreVocabulary:vocabulary,enabled:true,reviewStatus:'APPROVED'}}
+  async function saveQuestion(){setLoading(true);try{const q=questionFromForm();if(editingQueueId)await gas('adminApproveExtraction',{adminToken,queueId:editingQueueId,edits:q});else await gas('adminSaveQuestion',{adminToken,question:q});$('questionDialog').close();await refreshAdmin()}catch(e){alert(e.message)}finally{setLoading(false)}}
+  async function disableQuestion(i){if(!confirm('이 문제의 사용을 중지할까요?'))return;await gas('adminDisableQuestion',{adminToken,questionId:adminData.questions[i].id});await refreshAdmin()}
+  async function saveExam(){setLoading(true);try{await gas('adminSaveExam',{adminToken,exam:{id:$('aeId').value,title:$('aeTitle').value,weeks:$('aeWeeks').value.split(',').map(x=>x.trim()).filter(Boolean),parts:[],topics:[],answerSeconds:Number($('aeSeconds').value),startAt:$('aeStart').value,endAt:$('aeEnd').value,allowBack:$('aeBack').checked,allowRerecord:$('aeRetry').checked,allowResubmit:$('aeResubmit').checked,maxAttempts:1,enabled:true}});await refreshAdmin();alert('시험 설정을 저장했습니다.')}catch(e){alert(e.message)}finally{setLoading(false)}}
+  async function previewExam(){
+    const weeks=$('aeWeeks').value.split(',').map(x=>x.trim()).filter(Boolean);
+    const pool=(adminData?.questions||[]).filter(q=>q.mode==='CLASS'&&q.enabled!==false&&(!weeks.length||weeks.includes(q.week)));
+    if(!pool.length){alert('선택한 주차에 활성화된 수업 문항이 없습니다. 주차를 확인하세요.');return}
+    let questions;
+    setLoading(true);
+    try {
+      questions=await gas('adminPreviewQuestions',{adminToken,weeks});
+    } catch(e) {
+      alert(e.message);
+      return;
+    } finally {
+      setLoading(false);
+    }
+    session={mode:'EXAM_PREVIEW',sessionType:'EXAM_PREVIEW',questions,localRecordings:{},exam:{answerSeconds:Math.max(1,Number($('aeSeconds').value)||30),allowBack:$('aeBack').checked,allowRerecord:$('aeRetry').checked}};
+    currentIndex=0;closeAdmin();showScreen('session');$('previewExitBtn').style.display='inline-block';renderQuestion();notice('sessionNotice','교사용 미리보기입니다. 응시·제출 기록과 Drive 녹음파일을 저장하지 않습니다.','ok');updateTimer('녹음 시간',60);
+  }
+  async function stageSource(){const file=$('sourceFile').files[0];if(!file){alert('파일을 선택하세요.');return}setLoading(true);try{const b64=await blobToBase64(file);const r=await gas('adminStageSource',{adminToken,fileName:file.name,mimeType:file.type,base64:b64,week:$('sourceWeek').value,mode:'CLASS'});notice('sourceNotice',r.message||('검토 대기 문항 '+r.extractedCount+'개를 등록했습니다.'),r.converted===false?'error':'ok');await refreshAdmin()}catch(e){notice('sourceNotice',e.message,'error')}finally{setLoading(false)}}
+  init();
+  if(location.hash==='#exam') void openExamSetup();
+</script>
+</body>
+</html>
