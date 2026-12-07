@@ -277,7 +277,7 @@
 
   async function beginExam(){if(!$('recordingConsent').checked)return;if(!$('examId').value){alert('응시할 시험을 선택하세요.');return}setLoading(true);try{$('previewExitBtn').style.display='none';session=await gas('startExam',{recordingConsent:$('recordingConsent').checked,examId:$('examId').value,studentId:$('studentId').value,name:$('studentName').value});session.mode='EXAM';currentIndex=0;startExamScreenTracking();showScreen('session');renderQuestion();updateTimer('녹음 시간',60)}catch(e){alert(e.message)}finally{setLoading(false)}}
   function currentQuestion(){return session.questions[currentIndex]}
-  function renderQuestion(){commonQuestionAudio.pause();$('examRecordingFallback').hidden=true;if(session?.mode==='EXAM'&&screenLog){screenLog.question=currentIndex+1;saveExamScreenTracking();}clearTimers();$('audioAttachment').hidden=true;const q=currentQuestion();currentBlob=session.localRecordings?.[q.id]||null;$('recordPreview').hidden=!currentBlob;if(currentBlob)$('recordPreview').src=URL.createObjectURL(currentBlob);else $('recordPreview').removeAttribute('src');notice('sessionNotice','');$('progress').textContent=(currentIndex+1)+' / '+session.questions.length+(q.week?' · '+q.week:'')+(session.mode==='TSC'&&q.tscPart?' · 제'+q.tscPart+'부분':'');$('timer').textContent='';$('questionChinese').textContent=q.questionChinese;$('questionPinyin').textContent=q.questionPinyin||'';$('questionKorean').textContent=q.questionKorean||'';$('questionImage').hidden=true;$('questionImage').style.display='none';if(q.imageFileId)loadImage(q);$('helpArea').style.display=session.sessionType==='PRACTICE'?'block':'none';$('hintContent').innerHTML='<div class="hanzi" style="font-size:20px">'+escapeHtml(q.hintChinese||'')+'</div><div class="pinyin">'+escapeHtml(q.hintPinyin||'')+'</div><div class="korean">'+escapeHtml(q.hintKorean||'')+'</div>';$('answerContent').innerHTML='<div class="hanzi" style="font-size:20px">'+escapeHtml(q.modelAnswerChinese||'')+'</div><div class="pinyin">'+escapeHtml(q.modelAnswerPinyin||'')+'</div><div class="korean">'+escapeHtml(q.modelAnswerKorean||'')+'</div>';$('vocabContent').innerHTML='<div class="vocab">'+(q.coreVocabulary||[]).map(v=>'<div class="vocab-item"><b>'+escapeHtml(v.chinese)+'</b><small>'+escapeHtml(v.pinyin)+' · '+escapeHtml(v.meaning)+'</small></div>').join('')+'</div>';document.querySelectorAll('.reveal-content').forEach(x=>x.classList.remove('open'));$('recordStatus').textContent=currentBlob?'저장된 녹음을 다시 들을 수 있습니다.':'버튼을 눌러 답변을 녹음하세요.';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordBtn').textContent='● 녹음';const examLike=session.mode==='EXAM'||session.mode==='EXAM_PREVIEW';$('prevBtn').disabled=currentIndex===0||(examLike&&!session.exam.allowBack);$('retryBtn').style.display=examLike&&!session.exam.allowRerecord?'none':'inline-block';const last=currentIndex===session.questions.length-1;$('nextBtn').textContent=session.mode==='EXAM'?(last?'마지막 답변 제출 및 시험 종료':'이 답변 제출하고 다음'):(last?'완료':'다음')}
+  function renderQuestion(){questionAudio.pause();$('examRecordingFallback').hidden=true;if(session?.mode==='EXAM'&&screenLog){screenLog.question=currentIndex+1;saveExamScreenTracking();}clearTimers();$('audioAttachment').hidden=true;const q=currentQuestion();currentBlob=session.localRecordings?.[q.id]||null;$('recordPreview').hidden=!currentBlob;if(currentBlob)$('recordPreview').src=URL.createObjectURL(currentBlob);else $('recordPreview').removeAttribute('src');notice('sessionNotice','');$('progress').textContent=(currentIndex+1)+' / '+session.questions.length+(q.week?' · '+q.week:'')+(session.mode==='TSC'&&q.tscPart?' · 제'+q.tscPart+'부분':'');$('timer').textContent='';$('questionChinese').textContent=q.questionChinese;$('questionPinyin').textContent=q.questionPinyin||'';$('questionKorean').textContent=q.questionKorean||'';$('questionImage').hidden=true;$('questionImage').style.display='none';if(q.imageFileId)loadImage(q);$('helpArea').style.display=session.sessionType==='PRACTICE'?'block':'none';$('hintContent').innerHTML='<div class="hanzi" style="font-size:20px">'+escapeHtml(q.hintChinese||'')+'</div><div class="pinyin">'+escapeHtml(q.hintPinyin||'')+'</div><div class="korean">'+escapeHtml(q.hintKorean||'')+'</div>';$('answerContent').innerHTML='<div class="hanzi" style="font-size:20px">'+escapeHtml(q.modelAnswerChinese||'')+'</div><div class="pinyin">'+escapeHtml(q.modelAnswerPinyin||'')+'</div><div class="korean">'+escapeHtml(q.modelAnswerKorean||'')+'</div>';$('vocabContent').innerHTML='<div class="vocab">'+(q.coreVocabulary||[]).map(v=>'<div class="vocab-item"><b>'+escapeHtml(v.chinese)+'</b><small>'+escapeHtml(v.pinyin)+' · '+escapeHtml(v.meaning)+'</small></div>').join('')+'</div>';document.querySelectorAll('.reveal-content').forEach(x=>x.classList.remove('open'));$('recordStatus').textContent=currentBlob?'저장된 녹음을 다시 들을 수 있습니다.':'버튼을 눌러 답변을 녹음하세요.';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordBtn').textContent='● 녹음';const examLike=session.mode==='EXAM'||session.mode==='EXAM_PREVIEW';$('prevBtn').disabled=currentIndex===0||(examLike&&!session.exam.allowBack);$('retryBtn').style.display=examLike&&!session.exam.allowRerecord?'none':'inline-block';const last=currentIndex===session.questions.length-1;$('nextBtn').textContent=session.mode==='EXAM'?(last?'마지막 답변 제출 및 시험 종료':'이 답변 제출하고 다음'):(last?'완료':'다음')}
   async function loadImage(q){try{const im=await gas('loadQuestionImage',{sessionToken:session.sessionToken,questionId:q.id});if(im){$('questionImage').src='data:'+im.mimeType+';base64,'+im.base64;$('questionImage').hidden=false;$('questionImage').style.display='block'}}catch(e){}}
   const BASIC_VOCABULARY=new Set(['我','你','您','他','她','我们','你们','他们','她们','是','在','的','了','吗','呢','吧']);
   function toggleReveal(id){
@@ -295,12 +295,75 @@
     }
     area.classList.toggle('open');
   }
-  const commonQuestionAudio=new Audio();
+  const packagedQuestionAudio=new Map([
+  [
+    "EXAM-COMMON-TRAVEL-CITY",
+    "common-question-v1.mp3"
+  ],
+  [
+    "CLASS-W05-007",
+    "question-audio/CLASS-W05-007.mp3"
+  ],
+  [
+    "CLASS-W05-008",
+    "question-audio/CLASS-W05-008.mp3"
+  ],
+  [
+    "CLASS-W05-009",
+    "question-audio/CLASS-W05-009.mp3"
+  ],
+  [
+    "CLASS-W05-010",
+    "question-audio/CLASS-W05-010.mp3"
+  ],
+  [
+    "CLASS-W05-011",
+    "question-audio/CLASS-W05-011.mp3"
+  ],
+  [
+    "CLASS-W10-001",
+    "question-audio/CLASS-W10-001.mp3"
+  ],
+  [
+    "CLASS-W10-002",
+    "question-audio/CLASS-W10-002.mp3"
+  ],
+  [
+    "CLASS-W10-003",
+    "question-audio/CLASS-W10-003.mp3"
+  ],
+  [
+    "CLASS-W10-004",
+    "question-audio/CLASS-W10-004.mp3"
+  ],
+  [
+    "CLASS-W10-011",
+    "question-audio/CLASS-W10-011.mp3"
+  ],
+  [
+    "CLASS-W10-006",
+    "question-audio/CLASS-W10-006.mp3"
+  ],
+  [
+    "CLASS-W12-001",
+    "question-audio/CLASS-W12-001.mp3"
+  ],
+  [
+    "CLASS-W12-002",
+    "question-audio/CLASS-W12-002.mp3"
+  ],
+  [
+    "CLASS-W12-003",
+    "question-audio/CLASS-W12-003.mp3"
+  ]
+]);
+  const questionAudio=new Audio();
   async function playQuestion(){const q=currentQuestion();try{
-    if(q.id==='EXAM-COMMON-TRAVEL-CITY'){
+    const asset=packagedQuestionAudio.get(q.id);
+    if(asset){
       window.speechSynthesis?.cancel();
-      commonQuestionAudio.src=new URL('common-question-v1.mp3',location.href).href;
-      await commonQuestionAudio.play();
+      questionAudio.src=new URL(asset,location.href).href;
+      await questionAudio.play();
       notice('sessionNotice','');
       return;
     }
@@ -343,7 +406,7 @@ if(q.hasCachedAudio&&session.mode!=='EXAM_PREVIEW'){const a=await gas('loadQuest
       else if(!inlineExamRecording) void recordAnswerInline();
     }else openAudioRecorder();
   }
-  async function recordAnswerInline(){commonQuestionAudio.pause();
+  async function recordAnswerInline(){questionAudio.pause();
     const isExam=Boolean(session.exam);
     const secondsLimit=isExam?60:30;
     const run={session,id:currentQuestion().id,recorder:null,clock:null,stream:null};
@@ -510,7 +573,7 @@ if(q.hasCachedAudio&&session.mode!=='EXAM_PREVIEW'){const a=await gas('loadQuest
     if(session?.mode==='EXAM' && !confirm('처음으로 돌아가면 현재 시험을 이어서 볼 수 없습니다. 돌아갈까요?')) return;
     resetApp();
   }
-  function resetApp(){commonQuestionAudio.pause();stopExamMicrophone();clearExamScreenTracking();if(audioWindow){audioWindow.close();releaseAudioWindow()}stopRecording();speechSynthesis.cancel();$('previewExitBtn').style.display='none';session=null;currentIndex=0;showScreen('home')}
+  function resetApp(){questionAudio.pause();stopExamMicrophone();clearExamScreenTracking();if(audioWindow){audioWindow.close();releaseAudioWindow()}stopRecording();speechSynthesis.cancel();$('previewExitBtn').style.display='none';session=null;currentIndex=0;showScreen('home')}
   const delay=ms=>new Promise(r=>setTimeout(r,ms));function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
   function draftKey(){return (session?.attemptId||session?.sessionToken||'session')+'|'+(currentQuestion()?.id||'q')}
   function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('tsc-speaking-drafts',1);req.onupgradeneeded=()=>req.result.createObjectStore('recordings');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
